@@ -1,0 +1,66 @@
+-- =============================
+-- Customers Table
+-- =============================
+CREATE TABLE customers (
+    customer_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    contact VARCHAR(100)
+);
+
+-- =============================
+-- Projects Table
+-- =============================
+CREATE TABLE projects (
+    project_id INT AUTO_INCREMENT PRIMARY KEY,
+    project_name VARCHAR(100) NOT NULL,
+    customer_id INT,
+    start_date DATE,
+    end_date DATE,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+
+-- =============================
+-- Project Orders (Blocks requested by projects)
+-- =============================
+CREATE TABLE project_orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    project_id INT NOT NULL,
+    block_size VARCHAR(20) NOT NULL,
+    quantity INT NOT NULL,
+    status ENUM('ordered','delivered','pending') DEFAULT 'ordered',
+    FOREIGN KEY (project_id) REFERENCES projects(project_id)
+);
+
+-- =============================
+-- Inputs (Raw Materials purchased)
+-- =============================
+CREATE TABLE inputs (
+    input_id INT AUTO_INCREMENT PRIMARY KEY,
+    material VARCHAR(50) NOT NULL,
+    supplier VARCHAR(50),
+    quantity INT NOT NULL,
+    unit_price DECIMAL(10,2) NOT NULL,
+    purchase_date DATE DEFAULT CURRENT_DATE
+);
+
+-- =============================
+-- Expenses Table (All management expenses)
+-- =============================
+CREATE TABLE expenses (
+    expense_id INT AUTO_INCREMENT PRIMARY KEY,
+    expense_type ENUM('salary','electricity','water','maintenance','other') NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    expense_date DATE DEFAULT CURRENT_DATE,
+    description VARCHAR(255)
+);
+
+-- =============================
+-- Wallet Transactions (Factory Wallet)
+-- =============================
+CREATE TABLE wallet_transactions (
+    transaction_id INT AUTO_INCREMENT PRIMARY KEY,
+    type ENUM('input','output') NOT NULL,   -- input = money in, output = money out
+    amount DECIMAL(10,2) NOT NULL,
+    transaction_date DATE DEFAULT CURRENT_DATE,
+    reference VARCHAR(100)                  -- e.g., "Order #12", "Salary payment"
+);
